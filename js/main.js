@@ -275,8 +275,8 @@
       ["musicians", "Dhol and shehnai", "ढोल · शहनाई", "The dhol keeps the beat while the shehnai sings the high, sweet song that has opened Indian weddings for centuries.", "Dhol and shehnai players"],
       ["dancers", "Garba in the streets", "ગરબા", "Cousins, aunties and friends twirl and clap. Nobody walks when they can dance.", "Garba dancers with dandiya sticks"],
       ["elephant", "The royal elephant", "गजराज", "Dressed in velvet and mirror-work, the elephant brings strength and good fortune.", "A decorated royal elephant"],
-      ["groom-horse", "The groom arrives", "घोड़ी · ઘોડી", "With a sehra over his face and a sword at his side, {groom} rides a white mare to his bride's door.", "The groom on a white mare under a royal parasol"],
-      ["doli", "The doli", "डोली", "Carried on the shoulders of her brothers, {bride} arrives in a palanquin hung with marigolds.", "The bride's doli carried by four bearers"],
+      ["groom-horse", "The groom arrives", "घोड़ी · ઘોડી", "With a sehra over his face and a sword at his side, the groom rides a white mare to his bride's door.", "The groom on a white mare under a royal parasol"],
+      ["doli", "The doli", "डोली", "Carried on the shoulders of her brothers, the bride arrives in a palanquin hung with marigolds.", "The bride's doli carried by four bearers"],
     ];
     const num = ["i", "ii", "iii", "iv", "v", "vi", "vii"];
     const note = (n, title, local, text) =>
@@ -509,7 +509,6 @@
   function open() {
     // the tap itself must start the music (browsers require a gesture)
     if (window.Shehnai && !Shehnai.playing) musicBtn.click();
-    sessionStorage.setItem("opened", "1");
     artReady.then(reveal);
   }
   function reveal() {
@@ -531,17 +530,7 @@
     scrollTo(0, 0);
     paint();
     scenes();
-    if (sessionStorage.getItem("opened")) {
-      cover.remove(); document.body.classList.remove("locked"); lenis && lenis.start();
-      heroIn(0.1);
-      // no cover tap on a return visit, so the music starts on the guest's first tap or key
-      // (browsers block sound before one); a tap on the music button itself is left to the button
-      const first = (e) => {
-        ["pointerdown", "keydown"].forEach((t) => removeEventListener(t, first, true));
-        if (!musicBtn.contains(e.target) && window.Shehnai && !Shehnai.playing) setMusic(Shehnai.toggle());
-      };
-      ["pointerdown", "keydown"].forEach((t) => addEventListener(t, first, true));
-    }
   });
-  if (!sessionStorage.getItem("opened")) $("#openInvite").addEventListener("click", open, { once: true });
+  // the cover greets every visit, and its tap starts the music
+  $("#openInvite").addEventListener("click", open, { once: true });
 })();
