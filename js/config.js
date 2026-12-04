@@ -16,6 +16,7 @@ window.WEDDING = {
   "EVENTS": [
     {
       "name": "Haldi",
+      "art": "haldi",
       "local": "हल्दी समारोह",
       "date": "2026-12-13",
       "time": "11:30",
@@ -26,6 +27,7 @@ window.WEDDING = {
     },
     {
       "name": "Mehndi",
+      "art": "mehndi",
       "local": "मेहंदी समारोह",
       "date": "2026-12-13",
       "time": "19:30",
@@ -36,6 +38,7 @@ window.WEDDING = {
     },
     {
       "name": "Shubh Vivah",
+      "art": "vivah",
       "local": "॥ शुभ विवाह ॥",
       "date": "2026-12-14",
       "time": "20:00",
@@ -46,6 +49,7 @@ window.WEDDING = {
     },
     {
       "name": "Sangeet",
+      "art": "sangeet",
       "local": "સંગીત સંધ્યા",
       "date": "2026-12-18",
       "time": "18:00",
@@ -56,6 +60,7 @@ window.WEDDING = {
     },
     {
       "name": "Wedding reception",
+      "art": "reception",
       "local": "સત્કાર સમારંભ",
       "date": "2026-12-19",
       "time": "19:00",

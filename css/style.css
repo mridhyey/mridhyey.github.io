@@ -447,21 +447,56 @@ h2 em, h1 em { color: var(--sindoor); }
 .ev-main p:last-child { color: var(--ink-soft); max-width: 40em; }
 .ev-meta { display: grid; gap: 6px; align-content: start; font-size: .95rem; }
 .ev-meta .tag { margin-top: 8px; }
+/* an event's small painting, tucked under its date */
+.ev-art img { display: block; width: 100%; height: auto; }
+/* the painted-in reveal: a soft-edged wipe whose edge (--wipe) main.js moves from left to right */
+.ev-art {
+  --wipe: 100%;
+  -webkit-mask-image: linear-gradient(100deg, #000 var(--wipe), transparent calc(var(--wipe) + 35%));
+  mask-image: linear-gradient(100deg, #000 var(--wipe), transparent calc(var(--wipe) + 35%));
+}
+.ev-art.painted { -webkit-mask-image: none; mask-image: none; }
+/* pointing at an event lifts its painting a little */
+@media (hover: hover) {
+  .ev-art img { transition: transform .8s var(--ease), filter .8s var(--ease); transform-origin: 50% 90%; }
+  .ev:hover .ev-art img { transform: translateY(-6px) rotate(-1.2deg) scale(1.05); filter: drop-shadow(0 16px 18px rgba(79, 18, 28, .18)); }
+}
+/* rows are compact now that the painting of the event being read is shown large:
+   date with its small painting beneath, then the details */
+.ev { grid-template-columns: 96px 1fr; gap: 22px; }
+.ev-date b { font-size: 3.4rem; }
+.ev-meta { grid-column: 2; }
+.ev-art { grid-column: 1; grid-row: 2; align-self: start; width: 104px; margin: 4px 0 0 -4px; opacity: .55; transition: opacity .6s var(--ease); }
+.ev.is-on .ev-art { opacity: 1; }
+.ev.is-on::before { width: 100%; }
 @media (max-width: 760px) {
   .ev { grid-template-columns: 80px 1fr; gap: 18px; }
   .ev-date b { font-size: 3rem; }
-  .ev-meta { grid-column: 2; }
+  .ev-art { width: 88px; }
 }
 
-/* the vivah painting, hung between the heading and the schedule */
-.vivah-art { margin: 0 0 90px; max-width: 1100px; position: relative; }
-.vivah-art::before {
-  content: ""; position: absolute; inset: 8% 10% 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 196, 120, .45), transparent);
+/* the stage: the painting of the event being read, large. Beside the list on wide
+   screens; pinned above it on narrower ones. main.js puts .on on the current painting */
+.ev-stage { position: relative; }
+.ev-stage img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  opacity: 0; transform: scale(.9) translateY(18px); filter: blur(6px);
+  transition: opacity .9s var(--ease), transform 1.2s var(--ease), filter .9s var(--ease);
 }
-.vivah-art img { width: 100%; height: auto; }
-.vivah-art figcaption { display: flex; gap: 12px; margin-top: 8px; font: 400 .82rem/1.4 var(--sans); color: var(--ink-soft); }
-.vivah-art figcaption span { font-family: var(--serif); font-style: italic; color: var(--sindoor); font-size: 1rem; }
+.ev-stage img.on { opacity: 1; transform: none; filter: none; }
+@media (min-width: 900px) {
+  .ev-wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 4vw; align-items: start; }
+  .ev-stage { position: sticky; top: 12vh; height: 74vh; }
+  /* room after the last event, so its painting is seen whole before the stage moves on */
+  .ev-wrap .schedule { margin-bottom: 30vh; }
+}
+@media (max-width: 899px) {
+  .ev-stage {
+    position: sticky; top: 0; z-index: 3; height: calc(38vh + 64px); padding-top: 64px;
+    margin: 0 calc(-1 * var(--pad)); background: linear-gradient(to bottom, var(--paper) 86%, rgba(248, 236, 216, 0));
+  }
+  .ev-stage img { inset: 64px var(--pad) 14px; width: calc(100% - 2 * var(--pad)); height: calc(100% - 78px); }
+}
 
 /* ───────────── venue + rsvp ───────────── */
 .rsvp-sec {

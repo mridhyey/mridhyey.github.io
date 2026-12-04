@@ -13,15 +13,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=Noto+Serif+Devanagari:wght@300;400&family=Noto+Serif+Gujarati:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=f1ea58b">
+  <link rel="stylesheet" href="css/style.css?v=e164297">
   <noscript><style>.cover { display: none; }</style></noscript>
-  <script src="js/config.js?v=f1ea58b"></script>
+  <script src="js/config.js?v=e164297"></script>
   <!-- animation libraries, served from this site so nothing depends on an outside service -->
   <script src="js/vendor/gsap.min.js" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/vendor/lenis.min.js" defer></script>
-  <script src="js/shehnai.js?v=f1ea58b" defer></script>
-  <script src="js/main.js?v=f1ea58b" defer></script>
+  <script src="js/shehnai.js?v=e164297" defer></script>
+  <script src="js/main.js?v=e164297" defer></script>
 </head>
 <body>
 
@@ -140,11 +140,11 @@
       <h2>The <em>celebrations</em></h2>
       <p class="legend"></p>
     </div>
-    <figure class="vivah-art" data-reveal>
-      <div id="vivahArt"></div>
-      <figcaption><span>ii.</span> The vivah, before the sacred fire beneath the Kohbar</figcaption>
-    </figure>
-    <ol class="schedule" id="eventGrid"></ol>
+    <!-- the list, with the painting of the event being read shown large beside it (above it on phones) -->
+    <div class="ev-wrap">
+      <div class="ev-stage" id="evStage" aria-hidden="true"></div>
+      <ol class="schedule" id="eventGrid"></ol>
+    </div>
   </section>
 
   <!-- ───────────── Venue ───────────── -->
@@ -161,7 +161,7 @@
     </div>
     <figure class="gate-art" data-reveal>
       <div class="arch still" id="gateArt"></div>
-      <figcaption><span>iii.</span> Swagatam, welcome</figcaption>
+      <figcaption><span>ii.</span> Swagatam, welcome</figcaption>
     </figure>
   </section>
 </main>

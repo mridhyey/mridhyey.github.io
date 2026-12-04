@@ -56,7 +56,7 @@
   const SIZE = {
     "palace-far": [1913, 822], "palace-near": [1914, 822], "couple-1": [1122, 1402], "couple-2": [1122, 1402],
     "baraat-city": [3600, 600], lamps: [1536, 1024], musicians: [1774, 887], dancers: [1784, 882],
-    elephant: [1536, 1024], "groom-horse": [1312, 1199], doli: [1774, 887], gate: [1122, 1402], "vivah-ceremony": [1536, 1024],
+    elephant: [1536, 1024], "groom-horse": [1312, 1199], doli: [1774, 887], gate: [1122, 1402],
   };
   const urls = (name) => [...(PHONE ? [`assets/art/phone/${name}.webp`] : []), ...["webp", "png", "jpg"].map((e) => `assets/art/${name}.${e}`)];
   // points an <img> at a painting: a dropped request is retried once, a missing file
@@ -273,8 +273,6 @@
     const town = $("#town");
     whenNear(town, () => { const t = new Image(); t.onload = () => (town.style.backgroundImage = `url("${t.src}")`); setSrc(t, "baraat-city"); });
     const gate = later("gate", "A welcome gate decorated with marigolds"); $("#gateArt").append(gate); gate.arm();
-    const vivah = later("vivah-ceremony", "The bride and groom seated before the sacred fire under a bamboo mandap, with the priest, an elder woman settling the bride's veil, and a painted Kohbar behind them", () => $(".vivah-art") && $(".vivah-art").remove());
-    $("#vivahArt").append(vivah); vivah.arm();
 
     const stops = [
       ["lamps", "The baraat sets out", "बारात · જાન", "As dusk turns to gold, the groom's family sets out with lamps lit and drums ready.", "Lamp bearers carrying roshni lamps"],
@@ -312,6 +310,12 @@
   $(".legend").innerHTML = ["bride", "groom"].filter((s) => label[s]).map((s) => `<span class="tag ${s}">${esc(label[s])}</span>`).join("");
   const offset = (String(W.WEDDING_DATE || "").match(/[+-]\d\d:\d\d$/) || ["+05:30"])[0];
   const script = (t) => (/[઀-૿]/.test(t) && !/[ऀ-ॿ]/.test(t) ? "guj" : "deva");
+  // an event's painting: "art" names assets/art/events/<art>.webp (1200 px, shown large) and
+  // assets/art/phone/events/<art>.webp (640 px, for phones and the small one in its row)
+  const artOk = (a) => /^[a-z0-9-]+$/.test(a || "");
+  const evArt = (a) => artOk(a)
+    ? `<div class="ev-art"><img src="assets/art/phone/events/${a}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>`
+    : "";
   $("#eventGrid").innerHTML = (W.EVENTS || []).map((e) => {
     const hasTime = /^\d{1,2}:\d\d$/.test(e.time || "");
     const d = new Date(`${e.date}T${hasTime ? e.time.padStart(5, "0") : "12:00"}:00${offset}`);
@@ -321,12 +325,39 @@
     const place = mapUrl(e.map)
       ? `<a class="place-link" href="${esc(mapUrl(e.map))}" target="_blank" rel="noopener">${esc(e.place)} <span aria-hidden="true">↗</span></a>`
       : esc(e.place);
-    return `<li class="ev ${side}" data-reveal>
+    return `<li class="ev ${side}" data-reveal${artOk(e.art) ? ` data-art="${e.art}"` : ""}>
       <div class="ev-date"><b>${fmt(d, { day: "2-digit" })}</b><span>${fmt(d, { month: "short" })} · ${fmt(d, { weekday: "short" })}</span></div>
       <div class="ev-main">${e.local ? `<p class="ev-local ${script(e.local)}">${esc(e.local)}</p>` : ""}<h3>${esc(fill(e.name))}</h3>${e.text ? `<p>${esc(fill(e.text))}</p>` : ""}</div>
       <div class="ev-meta"><p>${time}</p><p>${place}</p>${label[side] ? `<p class="tag ${side}">${esc(label[side])}</p>` : ""}</div>
+      ${evArt(e.art)}
     </li>`;
   }).join("");
+
+  /* the stage: the painting of the event being read, shown large beside the list
+     (pinned above it on phones). The event nearest the middle of what is visible wins. */
+  const stage = $("#evStage"), evRows = $$("#eventGrid .ev");
+  if (evRows.some((r) => r.dataset.art)) {
+    stage.innerHTML = evRows.map((r, i) => r.dataset.art
+      ? `<img data-i="${i}" src="assets/art/events/${r.dataset.art}.webp" srcset="assets/art/phone/events/${r.dataset.art}.webp 640w, assets/art/events/${r.dataset.art}.webp 1200w" sizes="(max-width: 899px) 90vw, 46vw" alt="" loading="lazy" decoding="async">`
+      : "").join("");
+    let onStage = -1;
+    const pickStage = () => {
+      const top = innerWidth < 900 ? Math.max(0, stage.getBoundingClientRect().bottom) : 0;
+      const mid = top + (innerHeight - top) / 2;
+      let best = 0, bd = Infinity;
+      evRows.forEach((r, i) => {
+        const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid);
+        if (d < bd) { bd = d; best = i; }
+      });
+      evRows.forEach((r, i) => r.classList.toggle("is-on", i === best));
+      if (best === onStage || !evRows[best].dataset.art) return; // otherwise the last painting stays up
+      onStage = best;
+      $$("img", stage).forEach((im) => im.classList.toggle("on", +im.dataset.i === best));
+    };
+    addEventListener("scroll", pickStage, { passive: true });
+    addEventListener("resize", pickStage);
+    pickStage();
+  } else stage.remove();
 
   const cd = Object.fromEntries($$("[data-cd]").map((el) => [el.dataset.cd, el]));
   const pad = (n) => String(n).padStart(2, "0");
@@ -561,6 +592,17 @@
     // gentle reveals
     $$("[data-reveal]").forEach((el) => {
       gsap.from(el, { y: 50, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
+    });
+    // the small paintings in the rows are brushed in from the left a moment after their row
+    // arrives, and settle into place
+    $$(".ev-art").forEach((a) => {
+      const row = a.closest(".ev"), img = $("img", a);
+      const st = { trigger: row, start: "top 85%" };
+      gsap.fromTo(a, { "--wipe": "-45%" }, {
+        "--wipe": "100%", duration: 1.9, delay: 0.35, ease: "power2.inOut", scrollTrigger: st,
+        onComplete: () => a.classList.add("painted"), // drop the mask so the hover shadow can show
+      });
+      gsap.from(img, { y: 22, scale: 0.93, rotate: -2, duration: 2, delay: 0.35, ease: "expo.out", scrollTrigger: { ...st }, clearProps: "transform" });
     });
     $$(".sec-head h2, .huge-date, .venue h2").forEach((h) => {
       gsap.from(h, { yPercent: 30, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 92%" } });
