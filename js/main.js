@@ -452,14 +452,33 @@
     // baraat: pinned sideways journey
     const track = $("#track");
     const dist = () => track.scrollWidth - innerWidth;
+    // On touch screens a swipe keeps gliding after the finger lifts, which would carry
+    // the pinned ride through several scenes at once. There, while the baraat is on
+    // screen, the glide is kept short and the ride settles on the nearest scene.
+    const touch = matchMedia("(pointer: coarse)").matches;
+    const sceneStops = () => {
+      const d = dist(); if (d <= 0) return [0];
+      // progress at which each scene is in view: centred, or, when it is wider than
+      // the screen, lined up on the left so its caption reads from the first word
+      return $$(".stop", track).map((s) => {
+        const x = s.offsetWidth > innerWidth * 0.88 ? s.offsetLeft - innerWidth * 0.06 : s.offsetLeft + s.offsetWidth / 2 - innerWidth / 2;
+        return gsap.utils.clamp(0, 1, x / d);
+      });
+    };
+    const glide = { type: "touch", momentum: (self) => Math.min(0.5, Math.abs(self.velocityY) / 3000) };
     const ride = gsap.to(track, {
       x: () => -dist(), ease: "none",
       scrollTrigger: {
-        trigger: ".baraat", pin: true, scrub: 0.8, end: () => "+=" + dist(), invalidateOnRefresh: true,
+        trigger: ".baraat", pin: true, scrub: touch ? 0.4 : 0.8, end: () => "+=" + dist(), invalidateOnRefresh: true,
         onUpdate: (s) => gsap.set("#hudFill", { scaleX: s.progress }),
+        ...(touch && {
+          // inertia off: settle on the scene nearest to where the scroll stopped, not where a fling "would" land
+          snap: { snapTo: (v) => gsap.utils.snap(sceneStops(), v), inertia: false, duration: { min: 0.25, max: 0.6 }, delay: 0.08, ease: "power2.out" },
+          onToggle: (s) => ScrollTrigger.normalizeScroll(s.isActive ? glide : false),
+        }),
       },
     });
-    gsap.to("#town", { x: () => -dist() * 0.3, ease: "none", scrollTrigger: { trigger: ".baraat", start: "top top", end: () => "+=" + dist(), scrub: 0.8, invalidateOnRefresh: true } });
+    gsap.to("#town", { x: () => -dist() * 0.3, ease: "none", scrollTrigger: { trigger: ".baraat", start: "top top", end: () => "+=" + dist(), scrub: touch ? 0.4 : 0.8, invalidateOnRefresh: true } });
     $$(".note").forEach((n) => {
       gsap.from(n.children, {
         y: 30, opacity: 0, stagger: 0.06, ease: "power2.out",
