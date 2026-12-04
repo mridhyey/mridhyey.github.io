@@ -11,14 +11,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=Noto+Serif+Devanagari:wght@300;400&family=Noto+Serif+Gujarati:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=492779d">
+  <link rel="stylesheet" href="css/style.css?v=f75b85c">
   <noscript><style>.cover { display: none; }</style></noscript>
-  <script src="js/config.js?v=492779d"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="js/shehnai.js?v=492779d" defer></script>
-  <script src="js/main.js?v=492779d" defer></script>
+  <script src="js/config.js?v=f75b85c"></script>
+  <!-- animation libraries, served from this site so nothing depends on an outside service -->
+  <script src="js/vendor/gsap.min.js" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script src="js/shehnai.js?v=f75b85c" defer></script>
+  <script src="js/main.js?v=f75b85c" defer></script>
 </head>
 <body>
 
@@ -177,5 +178,16 @@
   </p>
 </footer>
 
+<script>
+  // last resort: if the page script has not started 4 seconds after a tap, the tap still opens the page
+  document.getElementById("openInvite").addEventListener("click", function () {
+    setTimeout(function () {
+      if (window.__inviteStarted) return;
+      var c = document.getElementById("cover");
+      if (c) c.remove();
+      document.body.classList.remove("locked");
+    }, 4000);
+  });
+</script>
 </body>
 </html>

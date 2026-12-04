@@ -513,12 +513,19 @@
 
   /* ════════ 7. Cover: one tap opens the invitation ════════ */
   const cover = $("#cover");
+  // a slow connection never keeps guests waiting: after a few seconds the page
+  // opens anyway, and any painting still on its way simply fills in later
+  const ready = Promise.race([artReady, new Promise((r) => setTimeout(r, 5000))]);
+  let opened = false;
   function open() {
     // the tap itself must start the music (browsers require a gesture)
-    if (window.Shehnai && !Shehnai.playing) musicBtn.click();
-    artReady.then(reveal);
+    try { if (window.Shehnai && !Shehnai.playing) musicBtn.click(); } catch (e) {}
+    $("#openInvite").textContent = "Opening…";
+    ready.then(reveal);
   }
   function reveal() {
+    if (opened) return;
+    opened = true;
     const done = () => { cover.remove(); document.body.classList.remove("locked"); lenis && lenis.start(); };
     if (!motion) { done(); return varmala(); }
     gsap.timeline()
@@ -533,11 +540,11 @@
   lenis && lenis.stop();
   if (motion) gsap.from(".cover-names .mask > *", { yPercent: 110, duration: 1.6, stagger: 0.12, ease: "expo.out", delay: 0.2 });
 
-  artReady.then(() => {
+  ready.then(() => {
     scrollTo(0, 0);
-    paint();
-    scenes();
+    try { paint(); scenes(); } catch (e) { console.error(e); }
   });
   // the cover greets every visit, and its tap starts the music
   $("#openInvite").addEventListener("click", open, { once: true });
+  window.__inviteStarted = true; // tells the fallback in index.html the cover is wired up
 })();

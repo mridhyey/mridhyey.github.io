@@ -32,6 +32,7 @@ Except where noted, the content is © 2026 the site owners and licensed under [C
 | `js/config.js` | **The wedding details**: names, date, venue, events, map links |
 | `js/main.js` | Page behaviour: paintings, animation, countdown, calendar, events list |
 | `js/shehnai.js` | Music player |
+| `js/vendor/` | Animation libraries (GSAP, ScrollTrigger, Lenis) and their licences |
 | `assets/art/` | Paintings (`.webp`); `assets/art/phone/` holds the smaller phone copies |
 | `assets/art/flowers/` | Painted flowers used as watermarks and icons |
 | `assets/audio/shehnai.mp3` | The music loop |
@@ -65,5 +66,7 @@ The site is served by **GitHub Pages** from the `main` branch: **Settings → Pa
 ## Third-party components
 
 - Typefaces: Instrument Serif, Inter, Noto Serif Devanagari and Noto Serif Gujarati, via Google Fonts ([SIL Open Font License 1.1](https://openfontlicense.org)).
-- [GSAP](https://gsap.com) and ScrollTrigger 3.12.5 (GSAP Standard License), loaded from jsDelivr.
-- [Lenis](https://github.com/darkroomengineering/lenis) 1.1.13 smooth scrolling (MIT License), loaded from jsDelivr.
+- [GSAP](https://gsap.com) and ScrollTrigger 3.12.5 (GSAP Standard License).
+- [Lenis](https://github.com/darkroomengineering/lenis) 1.1.13 smooth scrolling (MIT License).
+
+The two libraries are unmodified copies kept in `js/vendor/` (licences in `js/vendor/LICENSES.txt`), so the page does not depend on an outside service to open.
