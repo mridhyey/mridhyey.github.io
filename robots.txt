@@ -1,0 +1,6 @@
+# A private wedding invitation, shared by link.
+# The pages carry a "noindex" tag; this keeps crawlers away from the
+# paintings, music and the file that holds the event details.
+User-agent: *
+Disallow: /assets/
+Disallow: /js/
