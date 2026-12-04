@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="no-gsap">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wedding Invitation</title>
+  <meta name="description" content="A Maithili–Gujarati wedding.">
+  <meta name="theme-color" content="#f8ecd8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=Noto+Serif+Devanagari:wght@300;400&family=Noto+Serif+Gujarati:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=0096abf">
+  <noscript><style>.cover { display: none; }</style></noscript>
+  <script src="js/config.js?v=0096abf"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="js/shehnai.js?v=0096abf" defer></script>
+  <script src="js/main.js?v=0096abf" defer></script>
+</head>
+<body>
+
+<!-- shared paints for the marigolds, leaves, bulbs and diya flames -->
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+  <radialGradient id="mgo" cx=".42" cy=".38"><stop offset="0" stop-color="#ffd46b"/><stop offset=".55" stop-color="#f29521"/><stop offset="1" stop-color="#c25a0c"/></radialGradient>
+  <radialGradient id="mgy" cx=".42" cy=".38"><stop offset="0" stop-color="#fff0a0"/><stop offset=".55" stop-color="#f7c533"/><stop offset="1" stop-color="#d48d0f"/></radialGradient>
+  <radialGradient id="mgr" cx=".42" cy=".38"><stop offset="0" stop-color="#ff8a74"/><stop offset=".6" stop-color="#d8331f"/><stop offset="1" stop-color="#8e1a12"/></radialGradient>
+  <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa35a"/><stop offset="1" stop-color="#2f5a35"/></linearGradient>
+  <radialGradient id="bulbG"><stop offset="0" stop-color="#fffbe6"/><stop offset=".25" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="flameG" cx=".5" cy=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#f0741e"/></radialGradient>
+  <linearGradient id="clayG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8693a"/><stop offset="1" stop-color="#7a3018"/></linearGradient>
+</defs></svg>
+
+<!-- ───────────── Cover: one tap opens the invitation (and lets the music play) ───────────── -->
+<div class="cover" id="cover">
+  <div class="toran" data-toran aria-hidden="true"></div>
+  <div class="cover-petals" id="coverPetals" aria-hidden="true"></div>
+  <div class="cover-row"><span></span><span id="coverDate"></span></div>
+  <h1 class="cover-names">
+    <span class="mask"><span data-bind="BRIDE_NAME"></span></span>
+    <span class="mask"><em>&amp;</em> <span data-bind="GROOM_NAME"></span></span>
+  </h1>
+  <div class="cover-row bottom">
+    <span class="deva">शुभ विवाह</span>
+    <button class="pill" id="openInvite">Open the invitation <span aria-hidden="true">→</span></button>
+    <span class="guj">શુભ લગ્ન</span>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Sections">
+  <a class="mark" href="#top"><span data-initial="bride"></span>&amp;<span data-initial="groom"></span></a>
+  <div class="nav-links">
+    <a href="#baraat">Baraat</a><a href="#date">Date</a><a href="#events">Celebrations</a><a href="#venue">Venue</a>
+  </div>
+</nav>
+
+<button class="music" id="music" aria-pressed="false" aria-label="Play shehnai music">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="music-label">Shehnai</span>
+</button>
+
+<!-- ───────────── Hero ───────────── -->
+<header class="hero" id="top">
+  <div class="bokeh" id="bokeh" aria-hidden="true"></div>
+  <div class="hero-text">
+    <p class="eyebrow"><span class="deva">शुभ विवाह</span><span class="dot"></span><span class="guj">શુભ લગ્ન</span></p>
+    <h1 class="names">
+      <span class="mask"><span data-bind="BRIDE_NAME"></span></span>
+      <span class="mask"><em>&amp;</em> <span data-bind="GROOM_NAME"></span></span>
+    </h1>
+    <p class="lede">Together with their families, <span data-bind="BRIDE_NAME"></span> and <span data-bind="GROOM_NAME"></span> invite you to celebrate their wedding.</p>
+    <dl class="facts">
+      <div><dt>When</dt><dd id="factDate"></dd></div>
+      <div><dt>Where</dt><dd data-bind="VENUE_NAME"></dd></div>
+    </dl>
+  </div>
+  <figure class="hero-art">
+    <button class="arch" id="heroArch" aria-label="Replay the varmala">
+      <span class="arch-sky"></span>
+      <svg class="arch-stars" id="stars" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+      <span class="arch-ghat"></span>
+      <span class="couple" id="couple"></span>
+    </button>
+    <svg class="arch-garland" id="archGarland" viewBox="0 0 400 500" aria-hidden="true"></svg>
+    <figcaption><span>i.</span> The varmala, the exchange of garlands</figcaption>
+  </figure>
+  <a class="scroll-cue" href="#baraat"><span>Scroll</span><i></i></a>
+</header>
+
+<main>
+  <!-- ───────────── Baraat: pinned sideways procession ───────────── -->
+  <section class="baraat" id="baraat" aria-label="The baraat procession">
+    <div class="baraat-viewport">
+      <div class="lights" data-lights aria-hidden="true"></div>
+      <div class="baraat-head">
+        <h2>The baraat <span class="script-sub"><span class="deva">बारात</span> · <span class="guj">જાન</span></span></h2>
+        <div class="progress"><i id="hudFill"></i></div>
+      </div>
+      <div class="town" id="town"></div>
+      <div class="track" id="track"><div class="procession" id="procession"></div></div>
+      <div class="horizon"></div>
+    </div>
+  </section>
+
+  <!-- ───────────── Save the date ───────────── -->
+  <section class="savedate" id="date">
+    <div class="lights" data-lights aria-hidden="true"></div>
+    <p class="eyebrow" data-reveal>Save the date</p>
+    <h2 class="huge-date" id="bigDate" data-reveal></h2>
+    <p class="sub" id="bigDay" data-reveal></p>
+    <div class="countdown" id="countdown" data-reveal>
+      <div><b data-cd="d">0</b><span>Days</span></div>
+      <div><b data-cd="h">0</b><span>Hours</span></div>
+      <div><b data-cd="m">0</b><span>Minutes</span></div>
+      <div><b data-cd="s">0</b><span>Seconds</span></div>
+    </div>
+    <div class="cal" data-reveal>
+      <button class="text-link light" id="calBtn" aria-expanded="false" aria-controls="calMenu">Add to calendar <span aria-hidden="true">↓</span></button>
+      <div class="cal-menu" id="calMenu" hidden>
+        <a data-cal="google" target="_blank" rel="noopener">Google Calendar</a>
+        <a data-cal="outlook" target="_blank" rel="noopener">Microsoft Outlook</a>
+        <a data-cal="apple" href="#">Apple Calendar</a>
+        <a data-cal="ics" href="#">Other (.ics file)</a>
+      </div>
+    </div>
+    <div class="diyas" id="diyas" aria-hidden="true"></div>
+  </section>
+
+  <!-- ───────────── Celebrations ───────────── -->
+  <section class="events" id="events">
+    <div class="sec-head" data-reveal>
+      <div class="ornament" aria-hidden="true"></div>
+      <h2>The <em>celebrations</em></h2>
+      <p class="legend"></p>
+    </div>
+    <figure class="vivah-art" data-reveal>
+      <div id="vivahArt"></div>
+      <figcaption><span>ii.</span> The vivah, before the sacred fire beneath the Kohbar</figcaption>
+    </figure>
+    <ol class="schedule" id="eventGrid"></ol>
+  </section>
+
+  <!-- ───────────── Venue ───────────── -->
+  <section class="rsvp-sec" id="venue">
+    <div class="toran" data-toran aria-hidden="true"></div>
+    <div class="rsvp-text">
+      <div class="venue" data-reveal>
+        <div class="ornament left" aria-hidden="true"></div>
+        <p class="eyebrow">Where</p>
+        <h2 data-bind="VENUE_NAME"></h2>
+        <p data-bind="VENUE_ADDRESS"></p>
+        <a class="text-link" id="mapLink" target="_blank" rel="noopener">Open in maps <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="gate-art" data-reveal>
+      <div class="arch still" id="gateArt"></div>
+      <figcaption><span>iii.</span> Swagatam, welcome</figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="lights" data-lights aria-hidden="true"></div>
+  <p class="foot-names"><span data-bind="BRIDE_NAME"></span> <em>&amp;</em> <span data-bind="GROOM_NAME"></span></p>
+  <div class="foot-row">
+    <span data-bind="HASHTAG" data-hide-empty="HASHTAG"></span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+  <p class="credits" data-bind="MUSIC_CREDIT" data-hide-empty="MUSIC_CREDIT"></p>
+  <p class="legal">
+    Most artwork and music on this site is AI-generated. © 2026 the site owners, licensed under
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">CC BY 4.0</a>; personal details excluded.
+    <a class="notice-link" href="notice.html">AI notice &amp; licence →</a>
+  </p>
+</footer>
+
+</body>
+</html>
