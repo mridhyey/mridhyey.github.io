@@ -331,6 +331,33 @@ h2 em, h1 em { color: var(--sindoor); }
   .town { height: 26vh; }
 }
 
+/* touch screens: the procession is a strip swiped sideways with the finger, one scene
+   at a time, while the page itself scrolls up and down normally. Keep the media query
+   in step with SWIPE in main.js. */
+.swipe-hint { display: none; }
+@media (pointer: coarse) {
+  .baraat-viewport { height: auto; overflow: hidden; padding: 104px 0 44px; }
+  .baraat-head { position: static; padding: 0 var(--pad); }
+  .swipe-hint { display: block; margin-top: 14px; font: 400 .85rem/1 var(--sans); color: var(--ink-soft); }
+  .swipe-hint span { display: inline-block; color: var(--sindoor); animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateX(5px); } }
+  /* the skyline and horizon line up with the figures' feet: 44px padding + the caption band */
+  .town { bottom: calc(44px + 24vh); height: 22vh; }
+  .horizon { bottom: calc(44px + 24vh); }
+  .track {
+    position: relative; width: auto; height: 72vh; margin-top: 8px; transform: none !important;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .procession { width: max-content; padding: 0 var(--pad); gap: 10vw; }
+  .stop { scroll-snap-align: start; scroll-snap-stop: always; max-width: 84vw; }
+  /* figures fit the screen width and stand on the horizon */
+  .fig { display: flex; align-items: flex-end; justify-content: flex-start; }
+  .fig img { width: auto; height: auto; max-height: 100%; max-width: 84vw; }
+  .note { width: auto; max-width: 84vw; }
+}
+
 /* ───────────── save the date (the one dark spread) ───────────── */
 .savedate {
   position: relative; overflow: hidden; color: var(--cream); padding: 160px var(--pad) 110px;

@@ -45,6 +45,8 @@
      Only the four opening paintings load up front; the rest load when the
      guest scrolls within a screen of them. */
   const PHONE = matchMedia("(max-width: 760px)").matches;
+  // touch screens get the swipeable baraat; keep in step with the same query in style.css
+  const SWIPE = "(pointer: coarse)";
   // width × height of each painting, so its space is kept before it loads
   // (update these if a painting is replaced with one of another shape)
   const SIZE = {
@@ -449,40 +451,45 @@
     gsap.to(".arch-sky", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
     gsap.to(".hero-text", { yPercent: -12, opacity: 0.2, ease: "none", scrollTrigger: { trigger: ".hero", start: "40% top", end: "bottom top", scrub: true } });
 
-    // baraat: pinned sideways journey
+    // baraat. With a mouse or trackpad: a pinned sideways journey driven by scrolling.
+    // On touch screens a swipe keeps gliding after the finger lifts, which would carry a
+    // pinned ride through several scenes at once; there the procession is a strip the
+    // guest swipes sideways (see the CSS), while the page scrolls up and down as normal.
     const track = $("#track");
-    const dist = () => track.scrollWidth - innerWidth;
-    // On touch screens a swipe keeps gliding after the finger lifts, which would carry
-    // the pinned ride through several scenes at once. There, while the baraat is on
-    // screen, the glide is kept short and the ride settles on the nearest scene.
-    const touch = matchMedia("(pointer: coarse)").matches;
-    const sceneStops = () => {
-      const d = dist(); if (d <= 0) return [0];
-      // progress at which each scene is in view: centred, or, when it is wider than
-      // the screen, lined up on the left so its caption reads from the first word
-      return $$(".stop", track).map((s) => {
-        const x = s.offsetWidth > innerWidth * 0.88 ? s.offsetLeft - innerWidth * 0.06 : s.offsetLeft + s.offsetWidth / 2 - innerWidth / 2;
-        return gsap.utils.clamp(0, 1, x / d);
+    const mm = gsap.matchMedia();
+    mm.add(SWIPE, () => {
+      const fill = $("#hudFill"), town = $("#town");
+      const onSwipe = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        const p = max > 0 ? track.scrollLeft / max : 0;
+        fill.style.transform = `scaleX(${p})`;
+        town.style.transform = `translateX(${-track.scrollLeft * 0.3}px)`;
+      };
+      track.addEventListener("scroll", onSwipe, { passive: true });
+      onSwipe();
+      $$(".note").forEach((n) => {
+        gsap.from(n.children, {
+          y: 30, opacity: 0, stagger: 0.06, duration: 0.9, ease: "power2.out",
+          scrollTrigger: { trigger: n, scroller: track, horizontal: true, start: "left 92%" },
+        });
       });
-    };
-    const glide = { type: "touch", momentum: (self) => Math.min(0.5, Math.abs(self.velocityY) / 3000) };
-    const ride = gsap.to(track, {
-      x: () => -dist(), ease: "none",
-      scrollTrigger: {
-        trigger: ".baraat", pin: true, scrub: touch ? 0.4 : 0.8, end: () => "+=" + dist(), invalidateOnRefresh: true,
-        onUpdate: (s) => gsap.set("#hudFill", { scaleX: s.progress }),
-        ...(touch && {
-          // inertia off: settle on the scene nearest to where the scroll stopped, not where a fling "would" land
-          snap: { snapTo: (v) => gsap.utils.snap(sceneStops(), v), inertia: false, duration: { min: 0.25, max: 0.6 }, delay: 0.08, ease: "power2.out" },
-          onToggle: (s) => ScrollTrigger.normalizeScroll(s.isActive ? glide : false),
-        }),
-      },
+      return () => { track.removeEventListener("scroll", onSwipe); fill.style.transform = town.style.transform = ""; };
     });
-    gsap.to("#town", { x: () => -dist() * 0.3, ease: "none", scrollTrigger: { trigger: ".baraat", start: "top top", end: () => "+=" + dist(), scrub: touch ? 0.4 : 0.8, invalidateOnRefresh: true } });
-    $$(".note").forEach((n) => {
-      gsap.from(n.children, {
-        y: 30, opacity: 0, stagger: 0.06, ease: "power2.out",
-        scrollTrigger: { trigger: n, containerAnimation: ride, start: "left 88%", end: "left 60%", scrub: true },
+    mm.add(`not all and ${SWIPE}`, () => {
+      const dist = () => track.scrollWidth - innerWidth;
+      const ride = gsap.to(track, {
+        x: () => -dist(), ease: "none",
+        scrollTrigger: {
+          trigger: ".baraat", pin: true, scrub: 0.8, end: () => "+=" + dist(), invalidateOnRefresh: true,
+          onUpdate: (s) => gsap.set("#hudFill", { scaleX: s.progress }),
+        },
+      });
+      gsap.to("#town", { x: () => -dist() * 0.3, ease: "none", scrollTrigger: { trigger: ".baraat", start: "top top", end: () => "+=" + dist(), scrub: 0.8, invalidateOnRefresh: true } });
+      $$(".note").forEach((n) => {
+        gsap.from(n.children, {
+          y: 30, opacity: 0, stagger: 0.06, ease: "power2.out",
+          scrollTrigger: { trigger: n, containerAnimation: ride, start: "left 88%", end: "left 60%", scrub: true },
+        });
       });
     });
 
