@@ -1,6 +1,6 @@
 # Mrinalini & Dhyey · Wedding invitation
 
-The wedding website of Mrinalini and Dhyey: a one-page, illustrated invitation for a Maithili–Gujarati wedding.
+The wedding website of Mrinalini and Dhyey: a one-page, illustrated wedding invitation.
 
 **Live site:** https://mridhyey.github.io
 

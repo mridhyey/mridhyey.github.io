@@ -9,7 +9,7 @@ window.WEDDING = {
   "GROOM_HOME": "Gandhinagar, Gujarat",
   "WEDDING_DATE": "2026-12-14T20:00:00+05:30",
   "TIMEZONE": "Asia/Kolkata",
-  "VENUE_NAME": "Shubh Mangal Resort",
+  "VENUE_NAME": "Mangalam Resort",
   "VENUE_ADDRESS": "Kahra Kuti, next to Alok Petrol Pump, Bangaon Road, Saharsa, Bihar",
   "VENUE_MAP_URL": "",
   "MUSIC_CREDIT": "",
@@ -40,7 +40,7 @@ window.WEDDING = {
       "date": "2026-12-14",
       "time": "20:00",
       "side": "bride",
-      "place": "Shubh Mangal Resort, Kahra Kuti (next to Alok Petrol Pump), Bangaon Road, Saharsa",
+      "place": "Mangalam Resort, Kahra Kuti (next to Alok Petrol Pump), Bangaon Road, Saharsa",
       "map": "",
       "text": "The baraat arrives at the venue at 8 pm, followed by dinner and the wedding itself."
     },

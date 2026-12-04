@@ -24,6 +24,10 @@
   $$("[data-hide-empty]").forEach((el) => !W[el.dataset.hideEmpty] && el.remove());
   $$("[data-initial]").forEach((el) => (el.textContent = ((el.dataset.initial === "bride" ? W.BRIDE_NAME : W.GROOM_NAME) || "?")[0]));
   document.title = `${W.BRIDE_NAME} & ${W.GROOM_NAME} · Wedding`;
+  // the M&D mark turns cream while it sits over a dark section (its & stays red)
+  const markEl = $(".mark"), darks = $$(".savedate, .footer");
+  const markTone = () => markEl.classList.toggle("on-dark", darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= 34 && r.bottom >= 34; }));
+  addEventListener("scroll", markTone, { passive: true }); markTone();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // a map link is used only when one is given, and only an ordinary web address
   const mapUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
@@ -444,8 +448,69 @@
     gsap.delayedCall(delay + 2.2, () => ScrollTrigger.create({ trigger: "#heroArch", start: "top 75%", once: true, onEnter: () => varmala(0.2) }));
   }
 
+  /* the big names fly into the M&D mark in the corner as the guest scrolls:
+     the rest of each name fades, and M, & and D shrink into the mark's letters.
+     The letters in flight are copies laid over the page; every frame they are
+     placed between where the names' letters are now and where the mark's are. */
+  function namesToMark() {
+    const mark = $(".mark");
+    const heads = [$(".names [data-bind='BRIDE_NAME']"), $(".names [data-bind='GROOM_NAME']")];
+    if (!mark || heads.some((h) => !h || !h.textContent)) return;
+    heads.forEach((h) => { const t = h.textContent; h.innerHTML = `<span class="ini">${esc(t[0])}</span><span class="rest">${esc(t.slice(1))}</span>`; });
+    const from = [$(".ini", heads[0]), $(".names em"), $(".ini", heads[1])];
+    const to = [...mark.children];
+    const rests = $$(".names .rest");
+    const fly = document.createElement("div");
+    fly.className = "fly"; fly.setAttribute("aria-hidden", "true");
+    const glyphs = from.map((f) => {
+      const g = document.createElement("span"), inner = document.createElement("span");
+      g.className = f.tagName === "EM" ? "amp" : ""; inner.textContent = f.textContent; g.append(inner); fly.append(g);
+      return { g, inner, ox: 0, oy: 0 };
+    });
+    document.body.append(fly);
+    let size = 0;
+    // the copies are set at the names' size; note where the letter sits inside each copy
+    const measure = () => {
+      size = parseFloat(getComputedStyle($(".names")).fontSize);
+      fly.style.color = getComputedStyle($(".names")).color;
+      glyphs.forEach((o) => {
+        o.g.style.fontSize = size + "px"; o.g.style.transform = "none";
+        const a = o.g.getBoundingClientRect(), b = o.inner.getBoundingClientRect();
+        o.ox = b.left - a.left; o.oy = b.top - a.top;
+      });
+    };
+    const ease = gsap.parseEase("power2.inOut");
+    const clamp = gsap.utils.clamp(0, 1);
+    const place = (raw) => {
+      const p = ease(raw), flying = raw > 0 && raw < 1;
+      fly.style.visibility = flying ? "visible" : "hidden";
+      from.forEach((f) => (f.style.opacity = raw > 0 ? 0 : ""));
+      rests.forEach((r) => (r.style.opacity = 1 - clamp(raw / 0.35)));
+      // the copies hand over to the real mark as they land
+      const hand = clamp((raw - 0.85) / 0.15);
+      fly.style.opacity = 1 - hand;
+      mark.style.opacity = raw >= 1 ? "" : hand;
+      if (!flying) return;
+      glyphs.forEach((o, i) => {
+        const a = from[i].getBoundingClientRect(), b = to[i].getBoundingClientRect();
+        const s1 = parseFloat(getComputedStyle(to[i]).fontSize) / size;
+        const s = 1 + (s1 - 1) * p;
+        const x = a.left + (b.left - a.left) * p - o.ox * s;
+        const y = a.top + (b.top - a.top) * p - o.oy * s;
+        o.g.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      });
+    };
+    ScrollTrigger.create({
+      trigger: ".hero", start: "top top", end: () => "+=" + Math.round(innerHeight * 0.55),
+      onRefresh: (self) => { measure(); place(self.progress); },
+      onUpdate: (self) => place(self.progress),
+    });
+    measure(); place(0);
+  }
+
   function scenes() {
     if (!motion) return;
+    namesToMark();
     // hero: the sky drifts inside its frame as you leave
     gsap.to(".arch-stars", { yPercent: 6, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
     gsap.to(".arch-sky", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
